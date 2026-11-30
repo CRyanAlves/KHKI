@@ -10,6 +10,7 @@
     "test:e2e:install": "npm --prefix tests/playwright run browsers:install --",
     "test:e2e:record:running": "npm --prefix tests/playwright run record:running --",
     "test:e2e:codegen": "npm --prefix tests/playwright run codegen --",
+    "test:e2e:trace": "npm --prefix tests/playwright run trace --",
     "test:report": "npm --prefix tests/playwright run report --",
     "format": "node scripts/format.cjs",
     "format:check": "node scripts/format.cjs --check"

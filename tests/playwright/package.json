@@ -11,6 +11,7 @@
     "record": "playwright test --config playwright.record.config.ts",
     "record:running": "playwright test --config playwright.record.config.ts",
     "codegen": "playwright codegen --target=playwright-test",
+    "trace": "playwright show-trace",
     "report": "playwright show-report results/report"
   },
   "devDependencies": {

@@ -1,5 +1,13 @@
 import { expect, test } from '@playwright/test';
 
+test.use({
+  permissions: ['geolocation'],
+  geolocation: {
+    latitude: -23.556,
+    longitude: -46.658
+  }
+});
+
 test('Abre o KHKI para gravar interações pelo Inspector', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByPlaceholder('Buscar banheiro ou endereço')).toBeVisible();
