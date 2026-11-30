@@ -153,7 +153,7 @@ test('Desliza a barra lateral, gira o mesmo ícone e preserva o conteúdo no com
       expect(midpoint.y).toBeLessThan(before!.height);
     }
     await expect(panel).toBeHidden();
-    expect(await panel.evaluate((element) => element.inert)).toBe(true);
+    expect(await panel.evaluate((element) => element.hasAttribute('inert'))).toBe(true);
     expect(await icon!.evaluate((element) => element === document.querySelector('.panel-toggle svg'))).toBe(true);
     expect(await toggle.locator('app-icon').evaluate((element) => getComputedStyle(element).transform)).not.toBe(iconBefore);
     expect(await page.locator('.workspace-map').boundingBox()).toEqual(mapBefore);

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { TravelRoute } from '../../../frontend/src/app/integrations/maps/maps.service';
-import type { Map } from 'maplibre-gl';
+import type { GeoJSONSource, Map } from 'maplibre-gl';
 
 interface MapRuntime {
   map: Map;
@@ -28,6 +28,7 @@ test('Anima os traços da rota sem recriar mapa ou geometria e interrompe a anim
   await page.locator('app-map').evaluate((element) => {
     const component = (window as unknown as { ng: { getComponent(element: Element): MapRuntime } }).ng.getComponent(element);
     component.route = {
+      instructions: [],
       geometry: {
         type: 'Feature',
         properties: {},
@@ -44,10 +45,10 @@ test('Anima os traços da rota sem recriar mapa ou geometria e interrompe a anim
       }
     };
     component.render(false);
-    const source = component.map.getSource('walking-route') as { setData: (...values: unknown[]) => unknown };
+    const source = component.map.getSource('walking-route') as GeoJSONSource;
     const setData = source.setData.bind(source);
     window.routeTest = { component, canvas: component.map.getCanvas(), source, dataUpdates: 0 };
-    source.setData = (...values: unknown[]) => {
+    source.setData = (...values: Parameters<GeoJSONSource['setData']>) => {
       window.routeTest!.dataUpdates++;
       return setData(...values);
     };
