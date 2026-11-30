@@ -65,7 +65,7 @@ Esse comando usa `playwright.base.config.ts`, que não possui `webServer` e não
 
 Uma interceptação com `route.fulfill` substitui a resposta daquele endpoint. Uma interceptação com `route.fallback` permite que a requisição continue. Portanto, cada cenário precisa ser lido para identificar o que simula. A suíte usa o Playwright como executor, mas nem todo caso é um E2E completo.
 
-H2 em modo de compatibilidade PostgreSQL mantém os testes independentes de um servidor de banco. Ele não comprova todas as particularidades do PostgreSQL. Os mapas locais não comprovam disponibilidade, quota ou desempenho do Geoapify real. Os testes não medem capacidade de carga como o JMeter.
+H2 em modo de compatibilidade PostgreSQL mantém os testes independentes de um servidor de banco. Ele não comprova todas as particularidades do PostgreSQL. Os mapas locais não comprovam disponibilidade, quota ou desempenho do Geoapify real. Os testes não medem capacidade de carga.
 
 ## Arquivos principais
 

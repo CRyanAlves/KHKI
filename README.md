@@ -4,7 +4,7 @@ Aplicação acadêmica para encontrar, cadastrar e avaliar banheiros acessíveis
 
 ## Apresentar em outro PC Windows
 
-Para uma instalação nova, instale Git (se for clonar), **Node.js 22.12 ou superior dentro da linha 22**, **JDK 17** e **Maven 3.9.x**. Java deve ser o JDK completo, com `java` e `javac` no PATH; Maven precisa usar esse mesmo JDK. Não é necessário instalar Angular globalmente, Docker, PostgreSQL, JMeter ou configurar Supabase/R2 para executar a aplicação com o banco H2 local.
+Para uma instalação nova, instale Git (se for clonar), **Node.js 22.12 ou superior dentro da linha 22**, **JDK 17** e **Maven 3.9.x**. Java deve ser o JDK completo, com `java` e `javac` no PATH; Maven precisa usar esse mesmo JDK. Não é necessário instalar Angular globalmente, Docker, PostgreSQL ou configurar Supabase/R2 para executar a aplicação com o banco H2 local.
 
 Confira no CMD ou PowerShell, reabrindo o terminal após instalar as ferramentas:
 
@@ -49,25 +49,6 @@ Inicie com dois cliques em `iniciar.bat`, ou no terminal:
 No Git Bash, use `powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/start.ps1` ou abra `iniciar.bat` pelo Explorador. Acesse [http://127.0.0.1:4200](http://127.0.0.1:4200). Aguarde tanto a compilação do Angular quanto a inicialização da API; a abertura automática do navegador, sozinha, não confirma que a API terminou de iniciar. A saúde deve responder `{"status":"UP"}` em [http://127.0.0.1:8080/api/health](http://127.0.0.1:8080/api/health).
 
 Faça a primeira instalação e inicialização com internet antes da aula: npm e Maven precisam baixar dependências, e a integração de mapas/rotas também requer internet. Mantenha as portas 8080 e 4200 livres. O iniciador é voltado ao Windows; instruções de execução manual ficam abaixo.
-
-Para os testes de carga, veja [o guia JMeter](tests/jmeter/README.md). Eles exigem instalar o Apache JMeter separadamente no outro PC; a instalação existente neste computador não acompanha o repositório. Os comandos npm e relatórios locais ainda não publicados precisam ser levados junto se você for demonstrá-los.
-
-## Executar somente os testes de produção em outro PC
-
-Não é necessário iniciar o Angular ou a API local, instalar PostgreSQL, Docker ou Maven, configurar `.env`, nem executar `npm ci --prefix frontend`. Os testes consultam a aplicação já publicada em `https://khki.cradev.workers.dev`, que usa o backend e o banco de produção.
-
-Instale Node.js 22.12 ou superior na linha 22 e o JDK 17 completo (com `java` e `jar` no PATH). Na raiz, execute `npm run setup:jmeter` para baixar, verificar e extrair o Apache JMeter 5.6.3 automaticamente na pasta dos testes. Extraia o JMeter em `%USERPROFILE%\tools\apache-jmeter-5.6.3` para detecção automática, ou configure `JMETER_HOME` conforme [o guia JMeter](tests/jmeter/README.md). A instalação do JMeter e os relatórios deste computador não fazem parte do clone do Git. Copie os arquivos locais atualizados ou publique as alterações antes de clonar no PC da aula.
-
-Na raiz do projeto, estes comandos são iguais no CMD, PowerShell e Git Bash:
-
-```text
-npm run test:jmeter:production:preflight
-npm run test:jmeter:production
-```
-
-O primeiro executa somente a consulta de saúde. O segundo executa a verificação de saúde e, se passar, um usuário por 60 segundos, somente com consultas GET. Não há cadastro, avaliação ou upload. Os relatórios são salvos em `tests/jmeter/results/production/<data-hora>/`; abra o `index.html` da nova execução. As dependências do frontend não são usadas por esses executores, que utilizam módulos nativos do Node.js e o JMeter instalado.
-
-O computador precisa de internet e a produção precisa estar saudável. Se Supabase estiver pausado, Render indisponível ou houver erro HTTP/de contrato no pré-teste, a etapa de carga não inicia. Rodar o teste não reativa esses serviços automaticamente. Um teste concluído sem erros ainda precisa ter latência e p95 avaliados.
 
 ## Executar no Windows
 

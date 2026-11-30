@@ -12,10 +12,6 @@
     "test:e2e:codegen": "npm --prefix tests/playwright run codegen --",
     "test:report": "npm --prefix tests/playwright run report --",
     "format": "node scripts/format.cjs",
-    "format:check": "node scripts/format.cjs --check",
-    "setup:jmeter": "node tests/jmeter/setup.cjs",
-    "test:jmeter": "node tests/jmeter/run-local.cjs",
-    "test:jmeter:production:preflight": "node tests/jmeter/run-production.cjs --preflight",
-    "test:jmeter:production": "node tests/jmeter/run-production.cjs"
+    "format:check": "node scripts/format.cjs --check"
   }
 }
