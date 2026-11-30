@@ -131,21 +131,21 @@ Configure `GEOAPIFY_API_KEY` no ambiente ou no `.env`. O comando de configuraç�
 
 ## Estrutura do projeto
 
-| Área                        | Arquivos                                   | Motivo                                                               |
-| --------------------------- | ------------------------------------------ | -------------------------------------------------------------------- |
-| Páginas                     | `frontend/src/app/features/`               | Fluxos separados, carregados sob demanda pelo router                 |
-| HTTP, sessão e preferências | `frontend/src/app/core/`                   | Infraestrutura HTTP, sessão autenticada, guards e tema               |
-| Modelos de domínio          | `frontend/src/app/domain/`                 | Tipos de banheiro, avaliação, usuário, moderação e localização       |
-| Layout persistente          | `frontend/src/app/layout/`                 | Mantém mapa, painéis e navegação mobile entre os casos de uso        |
-| Integração de mapas         | `frontend/src/app/integrations/maps/`      | MapLibre, Geoapify e seletor de endereço compartilhado               |
-| Componentes compartilhados  | `frontend/src/app/shared/`                 | Controles genéricos, diretivas, validações e utilitários             |
-| Design system               | `frontend/src/styles/`                     | Temas e componentes usando tokens compartilhados                     |
-| Controllers/DTOs            | `backend/src/main/java/br/com/khki/usecase/<caso>/controller/` e `dto/`                         | Entrada validada e retorno explícito, sem expor usuários ou senhas   |
+| Área                        | Arquivos                                                                        | Motivo                                                               |
+| --------------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Páginas                     | `frontend/src/app/features/`                                                    | Fluxos separados, carregados sob demanda pelo router                 |
+| HTTP, sessão e preferências | `frontend/src/app/core/`                                                        | Infraestrutura HTTP, sessão autenticada, guards e tema               |
+| Modelos de domínio          | `frontend/src/app/domain/`                                                      | Tipos de banheiro, avaliação, usuário, moderação e localização       |
+| Layout persistente          | `frontend/src/app/layout/`                                                      | Mantém mapa, painéis e navegação mobile entre os casos de uso        |
+| Integração de mapas         | `frontend/src/app/integrations/maps/`                                           | MapLibre, Geoapify e seletor de endereço compartilhado               |
+| Componentes compartilhados  | `frontend/src/app/shared/`                                                      | Controles genéricos, diretivas, validações e utilitários             |
+| Design system               | `frontend/src/styles/`                                                          | Temas e componentes usando tokens compartilhados                     |
+| Controllers/DTOs            | `backend/src/main/java/br/com/khki/usecase/<caso>/controller/` e `dto/`         | Entrada validada e retorno explícito, sem expor usuários ou senhas   |
 | Regras                      | `backend/src/main/java/br/com/khki/usecase/<caso>/service/`                     | Publicação, média, privacidade e transições no servidor              |
-| Persistência                | `backend/src/main/java/br/com/khki/usecase/<caso>/model/` e `model/repository/`       | Entidades JPA e repositórios injetados por construtor                |
+| Persistência                | `backend/src/main/java/br/com/khki/usecase/<caso>/model/` e `model/repository/` | Entidades JPA e repositórios injetados por construtor                |
 | Segurança                   | `backend/src/main/java/br/com/khki/infrastructure/security/`                    | Sessão HttpOnly, CSRF, BCrypt, CORS, perfis e limite básico de POSTs |
-| Migração                    | `backend/src/main/resources/db/migration/` | Schema versionado pelo Flyway                                        |
-| Testes de interface         | `frontend/e2e/`                            | Fluxos públicos, autenticados, moderação, cadastro e navegação       |
+| Migração                    | `backend/src/main/resources/db/migration/`                                      | Schema versionado pelo Flyway                                        |
+| Testes de interface         | `tests/playwright/e2e/`                                                         | Fluxos públicos, autenticados, moderação, cadastro e navegação       |
 
 Fotos são arquivos privados, locais no desenvolvimento e no Cloudflare R2 em produção. O PostgreSQL guarda listas de URLs diretamente em colunas JSONB do banheiro e da avaliação, sem entidade ou tabela de foto. Novos envios avulsos não são permitidos: fotos só podem acompanhar um cadastro ou uma avaliação. Denúncias e moderação têm somente banheiro ou avaliação como alvo. O backend continua validando tamanho, formato e resolução, regravando JPEG sem metadados. Aprovação, rejeição e denúncias são humanas. A remoção física usa uma fila persistente de tentativas, preservando o histórico da moderação. O [guia do banco](database/README.md) explica configuração, SQL independente, relações e migração sem perda dos bytes antigos. A produção exige um bucket R2 configurado antes da publicação desta versão.
 
@@ -163,6 +163,8 @@ As tabelas de sessão usam o schema `khki` no perfil de produção. A migração
 
 ## Testes
 
+O guia de [Playwright e demonstração dos testes E2E](tests/playwright/README.md) explica a instalação em outro computador, os cenários com backend real e simulado, a gravação de cliques e a leitura do relatório. Na raiz, use `npm run test:e2e:demo` para demonstrar os fluxos no navegador, `npm run test:e2e:headed` para executar toda a suíte com navegador visível e `npm run test:report` para consultar o resultado.
+
 ```powershell
 # Na pasta backend, banco em memória isolado
 mvn.cmd test
@@ -174,11 +176,14 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test-postgres.ps
 npm.cmd run test:config
 npm.cmd run build
 npm.cmd audit
-npx.cmd playwright install chromium
+
+# Na raiz
+npm.cmd ci --prefix tests/playwright
+npm.cmd run test:e2e:install
 npm.cmd test
 ```
 
-`npm.cmd test` inicia seus próprios serviços isolados nas portas **8082 e 4202**, além do servidor HTTP de mapas de teste na **4900**, com banco em memória, três locais de demonstração e senha administrativa aleatória mantida apenas no processo. O servidor de mapas está em `scripts/fixtures/geoapify.cjs` e utiliza somente o Node.js. Os serviços de teste são encerrados no final. O executor não depende dos serviços da apresentação nem altera seu banco. Requer Java, Maven, Node e Chromium instalado pelo Playwright; foi escrito para Windows. Para usar serviços já iniciados em 8080/4200, use `npm.cmd run test:running` (o teste administrativo exige variáveis próprias e será ignorado sem elas). Capturas e relatórios ficam em `test-results/`; falhas também têm trace.
+`npm.cmd test` inicia seus próprios serviços isolados nas portas **8082 e 4202**, além do servidor HTTP de mapas de teste na **4900**, com banco em memória, três locais de demonstração e senha administrativa aleatória mantida apenas no processo. O servidor de mapas está em `tests/playwright/fixtures/geoapify.cjs` e utiliza somente o Node.js. Os serviços de teste são encerrados no final. O Playwright gerencia esses serviços pela opção oficial `webServer`, sem depender dos serviços da apresentação nem alterar seu banco. Requer Java, Maven, Node e Chromium instalado pelo Playwright; foi validado no Windows. Para usar serviços já iniciados em 8080/4200, use na raiz `npm.cmd --prefix tests/playwright run test:running` (o teste administrativo exige variáveis próprias e será ignorado sem elas). Capturas, relatórios e logs ficam em `tests/playwright/results/`; falhas também têm trace.
 
 O executor PostgreSQL cria um banco com nome aleatório, executa os mesmos testes Spring e remove somente esse banco ao terminar. As variáveis `TEST_DATABASE_URL`, `TEST_DATABASE_USER` e `TEST_DATABASE_PASSWORD` permitem selecionar o banco de testes sem alterar o datasource padrão. Os testes de interface usam respostas HTTP locais; a integração externa real depende da chave Geoapify.
 

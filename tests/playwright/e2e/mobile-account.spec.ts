@@ -1,3 +1,4 @@
+import { screenshotPath } from './support/screenshot-path';
 import { expect, Page, test } from '@playwright/test';
 
 test.use({ viewport: { width: 393, height: 852 }, hasTouch: true });
@@ -32,7 +33,7 @@ test('Ancora o menu do visitante no perfil e preserva a exploração em todas as
     await expect(panel.getByRole('link')).toHaveCount(0);
     await expect(panel.getByRole('radio')).toHaveCount(0);
     if (closing === 'avatar') {
-      await page.screenshot({ path: '../test-results/account-popover-dark.png' });
+      await page.screenshot({ path: screenshotPath('account-popover-dark.png') });
       await trigger.click();
     } else if (closing === 'escape') await page.keyboard.press('Escape');
     else if (closing === 'outside') await page.mouse.click(10, 700);
@@ -102,7 +103,7 @@ test('Mantém o fechamento acessível em tela baixa, com texto ampliado e movime
   const box = (await panel.boundingBox())!;
   expect(box.y + box.height).toBeLessThanOrEqual(344);
   await expect(panel.locator('.account-panel-content')).toHaveCSS('overflow-y', 'auto');
-  await page.screenshot({ path: '../test-results/account-small.png' });
+  await page.screenshot({ path: screenshotPath('account-small.png') });
 });
 
 test('Preserva o cabeçalho existente no computador sem exibir o menu de conta do celular', async ({ page }) => {

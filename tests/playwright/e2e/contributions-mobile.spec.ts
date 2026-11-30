@@ -1,3 +1,4 @@
+import { screenshotPath } from './support/screenshot-path';
 import { expect, Page, test } from '@playwright/test';
 
 test.use({ viewport: { width: 393, height: 852 }, hasTouch: true });
@@ -23,7 +24,7 @@ async function open(page: Page, data = rows): Promise<void> {
 test('Combina filtros, ordenação, contagem e limpeza na mesma página de contribuições', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('khki-theme', 'dark'));
   await open(page);
-  await page.screenshot({ path: '../test-results/contributions-mobile-dark.png' });
+  await page.screenshot({ path: screenshotPath('contributions-mobile-dark.png') });
   await expect(page.locator('.contributions-count')).toHaveText('7 contribuições');
   await expect(page.locator('.contributions-info h2').first()).toHaveText('Apoio ao Viajante');
   await page.getByRole('button', { name: 'Avaliações', exact: true }).click();
@@ -91,7 +92,7 @@ test('Preserva o espaço da barra inferior em tela pequena, com fontes ampliadas
     const nav = await page.locator('.mobile-bottom-nav').boundingBox();
     expect((await last.boundingBox())!.y + (await last.boundingBox())!.height).toBeLessThanOrEqual(nav!.y);
   }
-  await page.screenshot({ path: '../test-results/contributions-small.png' });
+  await page.screenshot({ path: screenshotPath('contributions-small.png') });
 });
 test('Mantém a apresentação original das contribuições no computador', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 950 });

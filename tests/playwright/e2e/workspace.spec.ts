@@ -1,3 +1,4 @@
+import { screenshotPath } from './support/screenshot-path';
 import { expect, test } from '@playwright/test';
 
 const simulation = process.env['KHKI_MAPS_SIMULATION_URL'];
@@ -127,7 +128,7 @@ test('Mantém links diretos, área do mapa, destaque do marcador e painel do cel
   await page.getByRole('link', { name: 'Como chegar', exact: true }).click();
   await expect(map).toBeInViewport();
   await expect(page.getByRole('radio', { name: 'Carro', exact: true })).toBeVisible();
-  await page.screenshot({ path: '../test-results/workspace-mobile-route.png', fullPage: true });
+  await page.screenshot({ path: screenshotPath('workspace-mobile-route.png'), fullPage: true });
 });
 
 test('Agrupa e expande marcadores de banheiros próximos sem substituir os ícones oficiais', async ({ page }) => {

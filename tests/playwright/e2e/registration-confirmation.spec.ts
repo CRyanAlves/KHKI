@@ -1,3 +1,4 @@
+import { screenshotPath } from './support/screenshot-path';
 import { expect, test } from '@playwright/test';
 
 for (const viewport of [
@@ -41,7 +42,7 @@ for (const viewport of [
     await expect(confirmation).toHaveCount(0);
     await expect(name).toHaveValue('Rascunho preservado');
     await cancel.click();
-    await page.screenshot({ path: `../test-results/registration-discard-${viewport.width}.png` });
+    await page.screenshot({ path: screenshotPath(`registration-discard-${viewport.width}.png`) });
     await confirmation.getByRole('button', { name: 'Descartar e sair' }).click();
     await expect(page).toHaveURL(new URL('/', baseURL).href);
     await expect(confirmation).toHaveCount(0);

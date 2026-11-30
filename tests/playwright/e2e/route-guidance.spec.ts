@@ -1,5 +1,6 @@
+import { screenshotPath } from './support/screenshot-path';
 import { expect, Page, test } from '@playwright/test';
-import { formatRouteDuration, parseManeuvers, upcomingDirections } from '../src/app/features/route/service/route-maneuver-guidance';
+import { formatRouteDuration, parseManeuvers, upcomingDirections } from '../../../frontend/src/app/features/route/service/route-maneuver-guidance';
 
 test('Formata a duração da rota entre minutos e horas sem exibir 60 minutos restantes', () => {
   for (const [minutes, text] of [
@@ -116,7 +117,7 @@ test('Exibe o resumo de horas e dois cartões de direção no canto inferior esq
   await expect(page.locator('.map-loading')).toHaveCount(0);
   await expect(page.locator('.navigation-direction')).toHaveCount(2);
   expect(await canvas!.evaluate((element) => element === document.querySelector('.maplibregl-canvas'))).toBe(true);
-  await page.screenshot({ path: '../test-results/guidance-desktop-dark.png' });
+  await page.screenshot({ path: screenshotPath('guidance-desktop-dark.png') });
 });
 
 test('Avança instruções de direção e chegada no celular durante a simulação sem recalcular a rota', async ({ page }) => {
@@ -143,7 +144,7 @@ test('Avança instruções de direção e chegada no celular durante a simulaç�
       return !!marker && !!card && marker.y + marker.height < card.y;
     })
     .toBe(true);
-  await page.screenshot({ path: '../test-results/guidance-mobile-progress.png' });
+  await page.screenshot({ path: screenshotPath('guidance-mobile-progress.png') });
   await page.getByRole('combobox', { name: 'Velocidade da simulação', exact: true }).selectOption('30');
   await page.getByRole('button', { name: 'Avançar 10 s', exact: true }).click();
   await expect(page.locator('.navigation-direction')).toHaveCount(1);

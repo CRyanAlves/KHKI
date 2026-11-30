@@ -1,8 +1,10 @@
+import { screenshotPath } from './support/screenshot-path';
+import { testImage } from './support/test-image';
 import { expect, Page, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
 const bathroom = { id: 'review-form', name: 'Biblioteca Municipal — banheiro próximo à entrada e à recepção principal', address: 'Rua das Flores, Indaiatuba', category: 'Biblioteca', latitude: -23.1, longitude: -47.2, access: 'FREE', hours: 'Não informado', items: [], photoIds: [], rating: 0, reviewCount: 0 };
-const photo = { name: 'banheiro.jpg', mimeType: 'image/jpeg', buffer: readFileSync('../data/demo-regional/images/anexo-01.jpg') };
+const photo = { name: 'banheiro.jpg', mimeType: 'image/jpeg', buffer: readFileSync(testImage()) };
 async function prepare(page: Page): Promise<void> {
   await page.route('**/config.js', (route) => route.fulfill({ contentType: 'application/javascript', body: 'window.KHKI_CONFIG={geoapifyApiKey:""};' }));
   await page.route('**/api/auth/csrf', (route) => route.fulfill({ json: {} }));
@@ -133,12 +135,12 @@ test('Permite rolar o formulário no celular com tela pequena, fontes ampliadas 
     await page.getByRole('button', { name: 'Enviar avaliação', exact: true }).scrollIntoViewIfNeeded();
     await expect(page.getByRole('button', { name: 'Enviar avaliação', exact: true })).toBeInViewport();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-    await page.screenshot({ path: `../test-results/review-mobile-${theme}.png` });
+    await page.screenshot({ path: screenshotPath(`review-mobile-${theme}.png`) });
   }
   await page.setViewportSize({ width: 393, height: 420 });
   await page.getByRole('textbox', { name: 'Sua experiência' }).focus();
   await expect(page.getByRole('textbox', { name: 'Sua experiência' })).toBeInViewport();
-  await page.screenshot({ path: '../test-results/review-short-viewport.png' });
+  await page.screenshot({ path: screenshotPath('review-short-viewport.png') });
 });
 
 test('Preserva o painel lateral no computador e no celular com superfície única e título completo', async ({ page }) => {
@@ -158,7 +160,7 @@ test('Preserva o painel lateral no computador e no celular com superfície únic
       await expect(page.locator('.review-heading p')).toHaveText(bathroom.name);
       await expect(page.getByRole('link', { name: 'Voltar ao banheiro', exact: true })).toHaveCount(1);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      await page.screenshot({ path: `../test-results/review-${viewport.width}-${theme}.png` });
+      await page.screenshot({ path: screenshotPath(`review-${viewport.width}-${theme}.png`) });
     }
   }
 });

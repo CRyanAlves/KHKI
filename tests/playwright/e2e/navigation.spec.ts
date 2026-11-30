@@ -1,7 +1,8 @@
+import { screenshotPath } from './support/screenshot-path';
 import { expect, Page, test } from '@playwright/test';
 import type { Map as LibreMap } from 'maplibre-gl';
-import type { RouteNavigationService } from '../src/app/features/route/navigation/service/route-navigation.service';
-import type { TravelRoute } from '../src/app/integrations/maps/maps.service';
+import type { RouteNavigationService } from '../../../frontend/src/app/features/route/navigation/service/route-navigation.service';
+import type { TravelRoute } from '../../../frontend/src/app/integrations/maps/maps.service';
 
 interface MapRuntime {
   map: LibreMap;
@@ -182,7 +183,7 @@ test('Acompanha GPS e bússola absoluta com a câmera inclinada no celular, pres
       return window.navigationHarness.canvas === component.map.getCanvas() && window.navigationHarness.source === component.map.getSource('walking-route');
     })
   ).toBe(true);
-  await page.screenshot({ path: '../test-results/navigation-mobile-gps.png' });
+  await page.screenshot({ path: screenshotPath('navigation-mobile-gps.png') });
   await page.locator('.navigation-hud').getByRole('button', { name: 'Encerrar navegação', exact: true }).click();
   await expect(page.locator('.map-position.is-navigating')).toHaveCount(0);
   await expect.poll(async () => (await camera(page)).pitch).toBe(0);
@@ -242,7 +243,7 @@ test('Permite pausar, avançar, reiniciar e concluir a simulação habilitada pe
   await page.evaluate(() => window.dispatchEvent(new DeviceOrientationEvent('deviceorientationabsolute', { absolute: true, alpha: 170, beta: 90, gamma: 0 })));
   expect((await state(page)).source).toBe('simulation');
   expect(await page.evaluate(() => window.navigationHarness.watches + window.navigationHarness.sensorRequests)).toBe(0);
-  await page.screenshot({ path: '../test-results/navigation-mobile-simulation.png' });
+  await page.screenshot({ path: screenshotPath('navigation-mobile-simulation.png') });
   await page.getByRole('button', { name: 'Reiniciar', exact: true }).click();
   expect((await state(page)).progress).toBeLessThan(5);
   await page.getByRole('combobox', { name: 'Velocidade da simulação', exact: true }).selectOption('30');

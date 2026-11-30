@@ -1,10 +1,10 @@
 import { expect, Page, test } from '@playwright/test';
-import { filterUserContributions } from '../src/app/features/user/contributions/service/user-contributions-filtering';
-import { canModerateContent, createModerationQueueRows, filterModerationQueue } from '../src/app/features/moderation/service/moderation-queue-filtering';
-import { registrationFeeError, registrationLocationErrors, registrationVisitDateError } from '../src/app/features/bathroom/register/service/bathroom-registration-validation';
-import type { Bathroom, BathroomInput } from '../src/app/domain/bathrooms/bathroom.model';
-import type { Contribution } from '../src/app/domain/moderation/moderation.model';
-import type { ModerationQueueItem } from '../src/app/features/moderation/model/moderation-queue.model';
+import { filterUserContributions } from '../../../frontend/src/app/features/user/contributions/service/user-contributions-filtering';
+import { canModerateContent, createModerationQueueRows, filterModerationQueue } from '../../../frontend/src/app/features/moderation/service/moderation-queue-filtering';
+import { registrationFeeError, registrationLocationErrors, registrationVisitDateError } from '../../../frontend/src/app/features/bathroom/register/service/bathroom-registration-validation';
+import type { Bathroom, BathroomInput } from '../../../frontend/src/app/domain/bathrooms/bathroom.model';
+import type { Contribution } from '../../../frontend/src/app/domain/moderation/moderation.model';
+import type { ModerationQueueItem } from '../../../frontend/src/app/features/moderation/model/moderation-queue.model';
 
 const id = 'd7d0c91b-19c7-4c51-b576-395021df6b32';
 const bathroom: Bathroom = { id, name: 'Café Revisão', address: 'Indaiatuba', category: 'Cafeteria', latitude: -23.1, longitude: -47.2, access: 'FREE', accessDetails: null, hours: null, accessible: true, items: [], rating: null, reviewCount: 0, photoIds: [], demo: false };

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { jsonObject } from '../src/app/shared/utils/json-object';
-import { distanceMeters, validPoint } from '../src/app/shared/geo/navigation-geometry';
+import { jsonObject } from '../../../frontend/src/app/shared/utils/json-object';
+import { distanceMeters, validPoint } from '../../../frontend/src/app/shared/geo/navigation-geometry';
 
 test('Rejeita formatos JSON inválidos no leitor compartilhado sem inventar campos', () => {
   for (const value of [null, undefined, [], 'text', 7, true]) expect(jsonObject(value)).toEqual({});

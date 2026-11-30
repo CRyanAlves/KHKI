@@ -1,3 +1,4 @@
+import { screenshotPath } from './support/screenshot-path';
 import { expect, Page, test } from '@playwright/test';
 
 test.use({ viewport: { width: 393, height: 852 }, hasTouch: true });
@@ -39,7 +40,7 @@ test('Preenche a tela no login do celular, usa os recursos oficiais e restaura a
   await expect(page.locator('.city-illustration')).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Fechar', exact: true })).toBeFocused();
   await expect(dialog.getByText('Cadastre banheiros, avalie e ajude quem vem depois.')).toBeVisible();
-  await page.screenshot({ path: '../test-results/login-mobile-dark.png' });
+  await page.screenshot({ path: screenshotPath('login-mobile-dark.png') });
   await dialog.getByRole('button', { name: 'Continuar explorando sem entrar', exact: true }).click();
   await expect(dialog).toHaveCount(0);
   await expect(page.locator('.map-workspace')).toHaveAttribute('class', sheet!);
@@ -65,7 +66,7 @@ test('Compacta o login quando a tela diminui, preserva os campos e restaura a il
   await page.getByRole('button', { name: 'Mostrar ou ocultar senha' }).click();
   await expect(page.getByLabel('Senha', { exact: true })).toHaveAttribute('type', 'text');
   await expect(page.getByLabel('Senha', { exact: true })).toHaveValue('senha-para-teste');
-  await page.screenshot({ path: '../test-results/login-mobile-keyboard-viewport.png' });
+  await page.screenshot({ path: screenshotPath('login-mobile-keyboard-viewport.png') });
   await resizeVisualViewport(page, 852);
   await expect(page.locator('.login-backdrop')).not.toHaveClass(/login-compact/);
   await expect(page.locator('.city-illustration')).toBeVisible();
@@ -160,5 +161,5 @@ test('Mantém o formulário utilizável em telas pequenas, com fontes ampliadas 
   const bounds = await page.getByRole('dialog').boundingBox();
   expect(bounds!.width).toBe(900);
   expect(bounds!.x).toBe(270);
-  await page.screenshot({ path: '../test-results/login-desktop-preserved.png' });
+  await page.screenshot({ path: screenshotPath('login-desktop-preserved.png') });
 });

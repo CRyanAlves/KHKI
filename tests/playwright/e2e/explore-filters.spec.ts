@@ -1,5 +1,6 @@
+import { screenshotPath } from './support/screenshot-path';
 import { expect, Page, test } from '@playwright/test';
-import type { Bathroom, BathroomDetails } from '../src/app/domain/bathrooms/bathroom.model';
+import type { Bathroom, BathroomDetails } from '../../../frontend/src/app/domain/bathrooms/bathroom.model';
 
 const details = (audience: BathroomDetails['audience'], charge: BathroomDetails['charge'], stepFreeAccess: boolean | null, adaptedCabin: boolean | null, grabBars: boolean | null): BathroomDetails => ({ audience, charge, stepFreeAccess, adaptedCabin, grabBars, elevator: null, feeAmount: null, bathroomTypes: [], lastVisited: null });
 const bathroom = (id: string, value: BathroomDetails, longitude: number, accessible: boolean | null, items: string[], category = 'Biblioteca'): Bathroom => ({
@@ -169,7 +170,7 @@ test('Preserva o painel ao abrir filtros no celular, bloqueia o mapa e mantém r
     await panel(page).getByText('Categoria e estrutura', { exact: true }).click();
     await panel(page).getByRole('checkbox', { name: 'Fraldário', exact: true }).scrollIntoViewIfNeeded();
     await expect(panel(page).getByRole('checkbox', { name: 'Fraldário', exact: true })).toBeInViewport();
-    await page.screenshot({ path: `../test-results/filters-mobile-${theme}.png` });
+    await page.screenshot({ path: screenshotPath(`filters-mobile-${theme}.png`) });
     await panel(page).getByText('Categoria e estrutura', { exact: true }).click();
   }
   await panel(page).getByRole('checkbox', { name: 'Acessível — informação geral' }).check();

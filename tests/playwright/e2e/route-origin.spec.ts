@@ -1,3 +1,4 @@
+import { screenshotPath } from './support/screenshot-path';
 import { expect, Page, test } from '@playwright/test';
 
 async function openRoute(page: Page): Promise<void> {
@@ -239,7 +240,7 @@ test('Sobrepõe as sugestões de origem ao painel nos dois temas e permite selec
     expect(Math.abs(popup!.y - (field!.y + field!.height))).toBeLessThan(8);
     expect(await page.locator('.workspace-map').boundingBox()).toEqual(map);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await page.screenshot({ path: '../test-results/route-origin-' + (dark ? 'dark' : 'light') + '-mobile.png' });
+    await page.screenshot({ path: screenshotPath('route-origin-' + (dark ? 'dark' : 'light') + '-mobile.png') });
     await origin(page).press('Escape');
     await expect(page.getByRole('listbox')).toHaveCount(0);
   }

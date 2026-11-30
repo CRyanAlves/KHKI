@@ -11,6 +11,8 @@ frontend/public/config.js
 test-results/
 tests/jmeter/results/
 tests/jmeter/tools/
+tests/playwright/node_modules/
+tests/playwright/results/
 frontend/test-results/
 frontend/playwright-report/
 

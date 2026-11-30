@@ -1,3 +1,4 @@
+import { screenshotPath } from './support/screenshot-path';
 import { expect, test } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
@@ -32,7 +33,7 @@ test('Segue o tema do sistema até uma escolha explícita, persiste a preferênc
   expect(await page.evaluate(() => localStorage.getItem('khki-theme'))).toBe('dark');
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
   await expect(page.getByRole('dialog')).toHaveCSS('background-color', 'rgb(21, 39, 47)');
-  await page.screenshot({ path: '../test-results/theme-dark-login.png', fullPage: true });
+  await page.screenshot({ path: screenshotPath('theme-dark-login.png'), fullPage: true });
   await page.keyboard.press('Escape');
   await page.locator('.bathroom-card').first().click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
@@ -53,7 +54,7 @@ test('Mantém o seletor de tema visível no celular sem transbordamento horizont
   await expect(page.getByRole('button', { name: 'Abrir sua conta', exact: true })).toBeInViewport();
   await expect(page.getByRole('navigation', { name: 'Navegação mobile', exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  await page.screenshot({ path: '../test-results/theme-dark-mobile.png', fullPage: true });
+  await page.screenshot({ path: screenshotPath('theme-dark-mobile.png'), fullPage: true });
 });
 
 test('Permite trocar o tema mesmo quando o armazenamento está indisponível', async ({ page }) => {
@@ -111,7 +112,7 @@ test('Mantém as abas do cabeçalho legíveis na seleção e sob o cursor nos do
     await expect.poll(() => registration.evaluate((element) => getComputedStyle(element, '::before').opacity)).toBe('1');
     const hoverColors = await registration.evaluate((element) => ({ text: getComputedStyle(element).color, background: getComputedStyle(element, '::before').backgroundColor }));
     expect(contrast(hoverColors.text, hoverColors.background)).toBeGreaterThanOrEqual(4.5);
-    await page.locator('.site-header').screenshot({ path: '../test-results/header-tabs-' + theme + '.png' });
+    await page.locator('.site-header').screenshot({ path: screenshotPath('header-tabs-') + theme + '.png' });
   }
   await page.locator('.bathroom-card').first().click();
   await expect(page.getByRole('link', { name: 'Explorar', exact: true })).toHaveAttribute('aria-current', 'page');

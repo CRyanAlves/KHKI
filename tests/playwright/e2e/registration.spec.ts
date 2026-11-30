@@ -1,3 +1,5 @@
+import { screenshotPath } from './support/screenshot-path';
+import { testImage } from './support/test-image';
 import { BrowserContext, expect, Page, test } from '@playwright/test';
 
 let administratorCookies: Awaited<ReturnType<BrowserContext['cookies']>> = [];
@@ -56,14 +58,14 @@ test('Preserva mapa, ponto, fotos e valores desconhecidos nas três etapas do ca
   const point = await page.locator('.registration-map app-map').evaluate((element) => (window as unknown as { ng: { getComponent(element: Element): { point: object } } }).ng.getComponent(element).point);
   await page.getByRole('button', { name: 'Ativar modo escuro', exact: true }).click();
   await expect(page.getByText('Carregando mapa…', { exact: true })).toHaveCount(0);
-  await page.screenshot({ path: '../test-results/registration-dark-location.png', fullPage: true });
+  await page.screenshot({ path: screenshotPath('registration-dark-location.png'), fullPage: true });
   await page.getByRole('button', { name: 'Continuar', exact: true }).click();
   await expect(page.getByRole('combobox', { name: 'Horário de funcionamento', exact: true })).toHaveValue('unknown');
   await expect(page.getByRole('combobox', { name: 'Acessibilidade geral informada', exact: true }).locator('option:checked')).toHaveText('Não sei informar');
   await page.getByRole('checkbox', { name: 'Papel higiênico', exact: true }).check();
   await page.getByRole('button', { name: 'Continuar', exact: true }).click();
-  await page.getByLabel('Fotos do banheiro', { exact: true }).setInputFiles('../data/demo-regional/images/anexo-01.jpg');
-  await page.screenshot({ path: '../test-results/registration-dark-details.png', fullPage: true });
+  await page.getByLabel('Fotos do banheiro', { exact: true }).setInputFiles(testImage());
+  await page.screenshot({ path: screenshotPath('registration-dark-details.png'), fullPage: true });
   expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1)).toBe(true);
   await page.getByRole('button', { name: 'Ampliar foto selecionada', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Foto selecionada ampliada' })).toBeVisible();
@@ -80,7 +82,7 @@ test('Preserva mapa, ponto, fotos e valores desconhecidos nas três etapas do ca
   await page.getByRole('button', { name: 'Ativar modo claro', exact: true }).click();
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.screenshot({ path: '../test-results/registration-mobile-details.png', fullPage: true });
+  await page.screenshot({ path: screenshotPath('registration-mobile-details.png'), fullPage: true });
   const sent = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/bathrooms' && response.request().method() === 'POST');
   await page.getByRole('button', { name: 'Enviar para análise', exact: true }).click();
   const response = await sent;
@@ -172,7 +174,7 @@ test('Repete apenas fotos com rejeição confirmada após falha parcial no envio
   await location(page, name);
   await page.getByRole('button', { name: 'Continuar', exact: true }).click();
   await page.getByRole('button', { name: 'Continuar', exact: true }).click();
-  await page.getByLabel('Fotos do banheiro', { exact: true }).setInputFiles(['../data/demo-regional/images/anexo-01.jpg', '../data/demo-regional/images/anexo-02.jpg']);
+  await page.getByLabel('Fotos do banheiro', { exact: true }).setInputFiles([testImage(), testImage('anexo-02.jpg')]);
   let requests = 0;
   await page.route(
     (url) => /\/api\/bathrooms\/[^/]+\/photos$/.test(url.pathname),
@@ -218,9 +220,9 @@ test('Preserva uso e cobrança independentes, recursos observados e visita nas r
   await page.getByRole('checkbox', { name: 'Masculino', exact: true }).check();
   await page.getByRole('combobox', { name: 'Acesso sem degraus', exact: true }).selectOption({ label: 'Sim' });
   await page.getByRole('combobox', { name: 'Barras de apoio', exact: true }).selectOption({ label: 'Não' });
-  await page.screenshot({ path: '../test-results/registration-three-access-light.png', fullPage: true });
+  await page.screenshot({ path: screenshotPath('registration-three-access-light.png'), fullPage: true });
   await page.getByRole('button', { name: 'Ativar modo escuro', exact: true }).click();
-  await page.screenshot({ path: '../test-results/registration-three-access-dark.png', fullPage: true });
+  await page.screenshot({ path: screenshotPath('registration-three-access-dark.png'), fullPage: true });
   await page.getByRole('button', { name: 'Continuar', exact: true }).click();
   await page.getByLabel('Última visita (opcional)', { exact: true }).fill('2020-02-29');
   await page.getByRole('button', { name: 'Editar Quem pode usar', exact: true }).click();

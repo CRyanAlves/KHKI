@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import type { TravelRoute } from '../src/app/integrations/maps/maps.service';
+import type { TravelRoute } from '../../../frontend/src/app/integrations/maps/maps.service';
 import type { Map } from 'maplibre-gl';
 
 interface MapRuntime {
@@ -21,8 +21,9 @@ test('Anima os traços da rota sem recriar mapa ou geometria e interrompe a anim
   );
   await page.goto('/');
   await page.waitForFunction(() => {
-    const runtime = window as unknown as { ng: { getComponent(element: Element | null): MapRuntime } };
-    return runtime.ng?.getComponent(document.querySelector('app-map'))?.map?.isStyleLoaded();
+    const runtime = window as unknown as { ng: { getComponent(element: Element): MapRuntime } };
+    const element = document.querySelector('app-map');
+    return !!element && runtime.ng?.getComponent(element)?.map?.isStyleLoaded();
   });
   await page.locator('app-map').evaluate((element) => {
     const component = (window as unknown as { ng: { getComponent(element: Element): MapRuntime } }).ng.getComponent(element);

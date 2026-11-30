@@ -1,3 +1,5 @@
+import { screenshotPath } from './support/screenshot-path';
+import { testImage } from './support/test-image';
 import { expect, test } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
@@ -11,7 +13,7 @@ test('Explora banheiros, filtros e detalhes com alternativa explícita quando o 
   await expect(page.getByPlaceholder('Buscar banheiro ou endereço')).toBeVisible();
   await expect(page.getByText('3 banheiros encontrados')).toBeVisible();
   await expect(page.getByText('Mapa indisponível', { exact: true })).toBeVisible();
-  await page.screenshot({ path: '../test-results/explore-desktop.png', fullPage: true });
+  await page.screenshot({ path: screenshotPath('explore-desktop.png'), fullPage: true });
   await page.getByRole('button', { name: 'Acessível', exact: true }).click();
   await expect(page.getByText('2 banheiros encontrados')).toBeVisible();
   await page.getByRole('button', { name: 'Acessível', exact: true }).click();
@@ -40,7 +42,7 @@ test('Explora banheiros, filtros e detalhes com alternativa explícita quando o 
   await page.getByRole('combobox', { name: 'Sua origem' }).fill('Avenida Paulista, São Paulo');
   await page.getByRole('combobox', { name: 'Sua origem', exact: true }).press('Enter');
   await expect(page.getByRole('alert')).toContainText('Configure a chave');
-  await page.screenshot({ path: '../test-results/route-desktop.png', fullPage: true });
+  await page.screenshot({ path: screenshotPath('route-desktop.png'), fullPage: true });
   expect(errors).toEqual([]);
 });
 
@@ -50,7 +52,7 @@ test('Preserva a intenção no cadastro e envia uma contribuição privada sem f
   await page.goto('/');
   await page.getByRole('link', { name: 'Cadastrar banheiro', exact: true }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
-  await page.screenshot({ path: '../test-results/login-desktop.png', fullPage: true });
+  await page.screenshot({ path: screenshotPath('login-desktop.png'), fullPage: true });
   await page.getByRole('button', { name: 'Cadastre-se', exact: true }).click();
   const email = `browser-${Date.now()}@khki.test`;
   await page.getByRole('textbox', { name: 'Nome', exact: true }).fill('Pessoa no navegador');
@@ -61,7 +63,7 @@ test('Preserva a intenção no cadastro e envia uma contribuição privada sem f
   await page.getByRole('combobox', { name: 'Categoria do local' }).selectOption('Outro');
   await page.getByRole('textbox', { name: 'Nome do estabelecimento ou espaço' }).fill('Banheiro do teste no navegador');
   await page.getByRole('combobox', { name: 'Endereço completo' }).fill('Rua de teste, 100 — São Paulo');
-  await page.screenshot({ path: '../test-results/register-desktop.png', fullPage: true });
+  await page.screenshot({ path: screenshotPath('register-desktop.png'), fullPage: true });
   await page.getByRole('combobox', { name: 'Endereço completo' }).press('Enter');
   await expect(page.locator('.registration-draft-pin')).toBeVisible();
   await page.getByRole('button', { name: 'Continuar', exact: true }).click();
@@ -106,7 +108,7 @@ test('Publica uma avaliação negativa após moderação humana e preserva a aud
   await page.getByRole('button', { name: /Analisar Avaliação: Café do Centro/ }).click();
   await expect(page.getByText('Experiência negativa: limpeza e estrutura precisam melhorar.')).toBeVisible();
   await page.getByRole('textbox', { name: 'Motivo da decisão ou encerramento' }).fill('Crítica negativa válida, sem violação das regras de conteúdo.');
-  await page.screenshot({ path: '../test-results/admin-desktop.png', fullPage: true });
+  await page.screenshot({ path: screenshotPath('admin-desktop.png'), fullPage: true });
   await page.getByRole('button', { name: 'Aprovar', exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Confirmar aprovação', exact: true }).click();
   await expect(page.getByText('Decisão registrada com responsável, data e motivo.')).toBeVisible();
@@ -116,7 +118,7 @@ test('Publica uma avaliação negativa após moderação humana e preserva a aud
   await page.getByRole('link', { name: /Café do Centro/ }).click();
   await expect(page.getByText('Experiência negativa: limpeza e estrutura precisam melhorar.')).toBeVisible();
   await expect(page.getByText('(1 avaliação)', { exact: true })).toBeVisible();
-  await page.screenshot({ path: '../test-results/details-desktop.png', fullPage: true });
+  await page.screenshot({ path: screenshotPath('details-desktop.png'), fullPage: true });
 });
 
 test('Preserva o leiaute do celular, o login por teclado e os tokens de tema', async ({ page }) => {
@@ -124,7 +126,7 @@ test('Preserva o leiaute do celular, o login por teclado e os tokens de tema', a
   await page.goto('/');
   await expect(page.locator('.mobile-results-summary')).toContainText('3 resultados');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  await page.screenshot({ path: '../test-results/explore-mobile.png', fullPage: true });
+  await page.screenshot({ path: screenshotPath('explore-mobile.png'), fullPage: true });
   await page.getByRole('button', { name: 'Abrir sua conta', exact: true }).click();
   await page.getByRole('button', { name: 'Entrar ou criar conta', exact: true }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
@@ -148,7 +150,7 @@ test('Mantém a foto privada e a modera junto com a avaliação após o login co
   await page.getByRole('button', { name: 'Limpeza: 4 de 5', exact: true }).click();
   await page.getByRole('button', { name: 'Estrutura: 3 de 5', exact: true }).click();
   await page.getByRole('textbox', { name: 'Sua experiência' }).fill('Avaliação com foto para verificar a moderação conjunta.');
-  await page.locator('app-review input[type=file]').setInputFiles('../data/demo-regional/images/anexo-01.jpg');
+  await page.locator('app-review input[type=file]').setInputFiles(testImage());
   const created = page.waitForResponse((response) => new URL(response.url()).pathname.endsWith('/reviews') && response.request().method() === 'POST');
   const uploaded = page.waitForResponse((response) => new URL(response.url()).pathname.endsWith('/photos') && response.request().method() === 'POST');
   await page.getByRole('button', { name: 'Enviar avaliação', exact: true }).click();

@@ -1,3 +1,4 @@
+import { screenshotPath } from './support/screenshot-path';
 import { expect, test } from '@playwright/test';
 
 const simulation = process.env['KHKI_MAPS_SIMULATION_URL'];
@@ -34,13 +35,13 @@ test('Simula Geoapify por HTTP para mapa, geocodificação, rota a pé e atribui
   await expect(page.getByText('0,3 km a pé', { exact: true })).toBeVisible();
   await expect(page.locator('.maplibregl-ctrl-group')).toHaveCSS('background-color', 'rgb(21, 39, 47)');
   await expect(page.locator('.maplibregl-ctrl-attrib')).toHaveCSS('background-color', 'rgb(21, 39, 47)');
-  await page.screenshot({ path: '../test-results/theme-dark-route.png', fullPage: true });
+  await page.screenshot({ path: screenshotPath('theme-dark-route.png'), fullPage: true });
   const lightStyle = page.waitForResponse((response) => response.url().includes('/styles/positron/style.json') && response.ok());
   await page.getByRole('button', { name: 'Ativar modo claro', exact: true }).click();
   await lightStyle;
   await expect(page.getByText('Carregando mapa…', { exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Origem da rota', exact: true })).toBeVisible();
-  await page.screenshot({ path: '../test-results/geoapify-simulation-route.png', fullPage: true });
+  await page.screenshot({ path: screenshotPath('geoapify-simulation-route.png'), fullPage: true });
   expect(errors).toEqual([]);
 });
 
@@ -76,7 +77,7 @@ test('Usa rotas para veículos no modo de carro e limpa o resultado anterior ao 
   await expect(page.getByText('1,1 km de carro', { exact: true })).toBeVisible();
   await expect(page.getByText('Contorne o quarteirão seguindo o sentido permitido da via simulada.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Origem da rota', exact: true })).toBeVisible();
-  await page.screenshot({ path: '../test-results/route-driving.png', fullPage: true });
+  await page.screenshot({ path: screenshotPath('route-driving.png'), fullPage: true });
   const walking = page.waitForRequest((request) => {
     const url = new URL(request.url());
     return url.pathname.endsWith('/routing') && url.searchParams.get('mode') === 'walk';

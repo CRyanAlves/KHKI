@@ -1,3 +1,5 @@
+import { screenshotPath } from './support/screenshot-path';
+import { testImage } from './support/test-image';
 import { expect, Page, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
@@ -27,7 +29,7 @@ async function prepare(page: Page, direct = true): Promise<void> {
   await page.route(/\/api\/bathrooms(?:\?.*)?$/, (route) => route.fulfill({ json: [bathroom] }));
   await page.route('**/api/bathrooms/' + bathroom.id, (route) => route.fulfill({ json: bathroom }));
   await page.route('**/api/bathrooms/' + bathroom.id + '/reviews', (route) => route.fulfill({ json: [{ id: 'review-one', author: 'Pessoa Teste', cleanliness: 5, structure: 4, comment: 'Local organizado.', createdAt: '2026-11-01T12:00:00Z' }] }));
-  await page.route('**/api/photos/sheet-*', (route) => route.fulfill({ contentType: 'image/jpeg', body: readFileSync('../data/demo-regional/images/anexo-01.jpg') }));
+  await page.route('**/api/photos/sheet-*', (route) => route.fulfill({ contentType: 'image/jpeg', body: readFileSync(testImage()) }));
   await page.goto(direct ? '/banheiros/' + bathroom.id : '/');
   if (direct) await expect(page.locator('.details-panel h1')).toHaveText(bathroom.name);
 }
@@ -77,7 +79,7 @@ test('Mantém as ações dentro do painel recolhido e retira informações secun
       })
       .toBe(true);
     await expect(page.locator('.map-marker.is-selected')).toBeVisible();
-    await page.screenshot({ path: `../test-results/details-compact-${theme}.png` });
+    await page.screenshot({ path: screenshotPath(`details-compact-${theme}.png`) });
   }
   expect(await canvas!.evaluate((element) => element === document.querySelector('.maplibregl-canvas'))).toBe(true);
 });
@@ -95,7 +97,7 @@ test('Mantém os botões acessíveis em tela pequena, com fontes ampliadas, áre
   const actions = (await page.locator('.detail-actions').boundingBox())!;
   expect(sheet.y + sheet.height - actions.y - actions.height).toBeGreaterThanOrEqual(34);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-  await page.screenshot({ path: '../test-results/details-compact-large-font.png' });
+  await page.screenshot({ path: screenshotPath('details-compact-large-font.png') });
 });
 
 test('Expande por arraste, libera a rolagem na altura máxima e restaura as ações ao recolher', async ({ page }) => {
@@ -107,7 +109,7 @@ test('Expande por arraste, libera a rolagem na altura máxima e restaura as aç�
   await expect(page.locator('.workspace-content')).toHaveCSS('overflow-y', 'auto');
   await expect(page.getByRole('tab', { name: 'Visão geral' })).toBeVisible();
   await expect(page.locator('.mobile-detail-photos')).toBeVisible();
-  await page.screenshot({ path: '../test-results/details-expanded-actions.png' });
+  await page.screenshot({ path: screenshotPath('details-expanded-actions.png') });
   await page.locator('.workspace-content').evaluate((element) => (element.scrollTop = 100));
   await drag(page, '.details-panel .detail-facts', 1000);
   await expect(page.locator('.map-workspace')).toHaveClass(/mobile-sheet-peek/);

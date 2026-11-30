@@ -1,0 +1,19 @@
+{
+  "name": "khki-playwright",
+  "private": true,
+  "scripts": {
+    "test": "playwright test --config playwright.config.ts",
+    "test:headed": "playwright test --config playwright.config.ts --headed",
+    "test:ui": "playwright test --config playwright.config.ts --ui",
+    "test:demo": "playwright test --config playwright.config.ts e2e/workflows.spec.ts --headed",
+    "test:running": "playwright test --config playwright.base.config.ts",
+    "browsers:install": "playwright install chromium",
+    "record": "playwright test --config playwright.record.config.ts",
+    "record:running": "playwright test --config playwright.record.config.ts",
+    "codegen": "playwright codegen --target=playwright-test",
+    "report": "playwright show-report results/report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1"
+  }
+}

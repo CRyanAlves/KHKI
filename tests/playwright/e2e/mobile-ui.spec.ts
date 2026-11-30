@@ -1,3 +1,5 @@
+import { screenshotPath } from './support/screenshot-path';
+import { testImage } from './support/test-image';
 import { expect, Page, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
@@ -34,10 +36,10 @@ test('Oferece três posições do painel, arraste direto, rolagem da lista e nav
   await expect(page.locator('.map-workspace')).toHaveClass(/mobile-sheet-peek/);
   const map = await page.locator('.maplibregl-canvas').elementHandle();
   const initial = (await page.locator('.workspace-panel').boundingBox())!.height;
-  await page.screenshot({ path: '../test-results/mobile-new-peek.png' });
+  await page.screenshot({ path: screenshotPath('mobile-new-peek.png') });
   await expand(page);
   const middle = (await page.locator('.workspace-panel').boundingBox())!.height;
-  await page.screenshot({ path: '../test-results/mobile-new-middle.png' });
+  await page.screenshot({ path: screenshotPath('mobile-new-middle.png') });
   expect(middle).toBeGreaterThan(initial * 2);
   await expand(page);
   await expect(page.locator('.map-workspace')).toHaveClass(/mobile-sheet-full/);
@@ -54,7 +56,7 @@ test('Oferece três posições do painel, arraste direto, rolagem da lista e nav
   await expect(page.locator('.map-workspace')).toHaveClass(/mobile-sheet-full/);
   expect(await map!.evaluate((element) => element === document.querySelector('.maplibregl-canvas'))).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.screenshot({ path: '../test-results/mobile-new-explore.png' });
+  await page.screenshot({ path: screenshotPath('mobile-new-explore.png') });
 });
 
 test('Restaura altura e rolagem da lista, preserva o marcador e permite deslizar fotos em tela cheia', async ({ page }) => {
@@ -63,14 +65,14 @@ test('Restaura altura e rolagem da lista, preserva o marcador e permite deslizar
     const response = await route.fetch();
     await route.fulfill({ response, json: { ...(await response.json()), photoIds: ['mobile-test-one', 'mobile-test-two'] } });
   });
-  await page.route('**/api/photos/mobile-test-*', (route) => route.fulfill({ contentType: 'image/jpeg', body: readFileSync('../data/demo-regional/images/anexo-01.jpg') }));
+  await page.route('**/api/photos/mobile-test-*', (route) => route.fulfill({ contentType: 'image/jpeg', body: readFileSync(testImage()) }));
   await selectBathroom(page);
   await expect(page.getByRole('navigation', { name: 'Navegação mobile' })).toHaveCount(0);
   await expect(page.locator('.map-marker.is-selected')).toBeVisible();
   await expect(page.locator('.gallery')).toBeHidden();
   await expand(page);
   await expect(page.locator('.mobile-detail-photos')).toBeVisible();
-  await page.screenshot({ path: '../test-results/mobile-new-details.png' });
+  await page.screenshot({ path: screenshotPath('mobile-new-details.png') });
   const title = await page.locator('.details-panel h1').innerText();
   await page.getByRole('tab', { name: /^Fotos/ }).click();
   await page.getByRole('button', { name: 'Ver foto 1', exact: true }).click();
@@ -86,7 +88,7 @@ test('Restaura altura e rolagem da lista, preserva o marcador e permite deslizar
     element.dispatchEvent(new TouchEvent('touchend', { bubbles: true, changedTouches: [new Touch({ ...point, clientX: 100 })] }));
   });
   await expect(page.locator('.photo-count')).not.toHaveText(count);
-  await page.screenshot({ path: '../test-results/mobile-new-gallery.png' });
+  await page.screenshot({ path: screenshotPath('mobile-new-gallery.png') });
   await page.getByRole('button', { name: 'Voltar ao mapa', exact: true }).click();
   await expect(page.locator('.details-panel h1')).toHaveText(title);
   await expect(page.locator('.map-workspace')).toHaveClass(/mobile-sheet-full/);
@@ -115,7 +117,7 @@ test('Mantém sugestões de busca, teclado, limpeza, erro e visibilidade da nave
   await page.route('**/api/bathrooms?q=*', (route) => route.fulfill({ status: 503, json: { detail: 'Indisponível' } }));
   await input.fill('Falha');
   await expect(page.getByRole('alert')).toContainText('Parte das sugestões está indisponível');
-  await page.screenshot({ path: '../test-results/mobile-new-search.png' });
+  await page.screenshot({ path: screenshotPath('mobile-new-search.png') });
 });
 
 test('Preserva a intenção real de login e o tema do sistema e oculta a moderação no celular', async ({ page }) => {
@@ -167,7 +169,7 @@ test('Prioriza informações nos detalhes expandidos e fecha a galeria antes dos
     const response = await route.fetch();
     await route.fulfill({ response, json: { ...(await response.json()), photoIds: ['mobile-test-one'] } });
   });
-  await page.route('**/api/photos/mobile-test-*', (route) => route.fulfill({ contentType: 'image/jpeg', body: readFileSync('../data/demo-regional/images/anexo-01.jpg') }));
+  await page.route('**/api/photos/mobile-test-*', (route) => route.fulfill({ contentType: 'image/jpeg', body: readFileSync(testImage()) }));
   await selectBathroom(page);
   await expect(page.locator('.workspace-content')).toHaveCSS('overflow-y', 'hidden');
   const title = (await page.locator('.details-panel h1').boundingBox())!;
@@ -209,7 +211,7 @@ test('Usa uma apresentação limpa no celular para origem da rota, modos de tran
   const summary = await page.locator('.navigation-hud').boundingBox();
   expect(maneuver!.y).toBeLessThan(60);
   expect(summary!.y).toBeGreaterThan(650);
-  await page.screenshot({ path: '../test-results/mobile-new-navigation.png' });
+  await page.screenshot({ path: screenshotPath('mobile-new-navigation.png') });
   await page.getByRole('button', { name: 'Editar rota', exact: true }).click();
   await expect(origin).toBeVisible();
   await expect(page.getByRole('radio', { name: 'Moto', exact: true })).toBeChecked();

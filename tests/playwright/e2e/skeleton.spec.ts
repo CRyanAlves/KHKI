@@ -1,3 +1,4 @@
+import { screenshotPath } from './support/screenshot-path';
 import { BrowserContext, expect, Page, test } from '@playwright/test';
 
 let administratorCookies: Awaited<ReturnType<BrowserContext['cookies']>> = [];
@@ -46,7 +47,7 @@ test('Adapta os esqueletos de carregamento da busca aos temas e ao movimento red
   await expect.poll(() => shape.evaluate((element) => getComputedStyle(element, '::after').animationName)).toBe('skeleton-shimmer');
   await page.getByRole('button', { name: 'Ativar modo escuro', exact: true }).click();
   await expect.poll(() => shape.evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe(light);
-  await page.screenshot({ path: '../test-results/skeleton-dark-search.png', fullPage: true });
+  await page.screenshot({ path: screenshotPath('skeleton-dark-search.png'), fullPage: true });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect.poll(() => shape.evaluate((element) => getComputedStyle(element, '::after').animationName)).toBe('none');
   release();
@@ -118,7 +119,7 @@ test('Exibe o carregamento próprio do cadastro e das contribuições sem descar
   await expect(page.locator('app-contributions app-skeleton')).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.screenshot({ path: '../test-results/skeleton-mobile-contributions.png', fullPage: true });
+  await page.screenshot({ path: screenshotPath('skeleton-mobile-contributions.png'), fullPage: true });
   release();
   await expect(page.locator('app-contributions app-skeleton')).toHaveCount(0);
 });

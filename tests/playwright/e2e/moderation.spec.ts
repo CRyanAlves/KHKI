@@ -1,3 +1,5 @@
+import { screenshotPath } from './support/screenshot-path';
+import { testImage } from './support/test-image';
 import { expect, Page, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
@@ -39,7 +41,7 @@ test.beforeEach(async ({ page }) => {
 test('Preserva filtros da moderação, compara registros próximos reais e solicita informações de forma privada', async ({ page, browser }) => {
   await administrator(page);
   const bathroom = await pendingBathroom(page, 'Revisão');
-  const picture = await page.request.post('/api/bathrooms/' + bathroom.id + '/photos?registrationAttachment=true', { headers: await headers(page), multipart: { file: { name: 'banheiro.jpg', mimeType: 'image/jpeg', buffer: readFileSync('../data/demo-regional/images/anexo-01.jpg') } } });
+  const picture = await page.request.post('/api/bathrooms/' + bathroom.id + '/photos?registrationAttachment=true', { headers: await headers(page), multipart: { file: { name: 'banheiro.jpg', mimeType: 'image/jpeg', buffer: readFileSync(testImage()) } } });
   expect(picture.status()).toBe(201);
   const own = await (await page.request.get('/api/me/contributions/BATHROOM/' + bathroom.id)).json();
   const photoId = own.photoIds[0];
@@ -57,7 +59,7 @@ test('Preserva filtros da moderação, compara registros próximos reais e solic
   await page.getByRole('combobox', { name: 'Ordenação por data' }).selectOption('oldest');
   await page.getByRole('button', { name: 'Ativar modo escuro', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Analisar ' + bathroom.name, exact: true })).toBeVisible();
-  await page.screenshot({ path: '../test-results/moderation-dark-queue.png', fullPage: true });
+  await page.screenshot({ path: screenshotPath('moderation-dark-queue.png'), fullPage: true });
   await page.getByRole('button', { name: 'Analisar ' + bathroom.name, exact: true }).click();
   await expect(page.getByText('Bloco B, piso L2', { exact: true }).first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'Comparar cadastro', exact: true })).toBeVisible();
@@ -71,9 +73,9 @@ test('Preserva filtros da moderação, compara registros próximos reais e solic
   await page.getByRole('button', { name: 'Ampliar foto anexada', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Foto ampliada para moderação' })).toBeVisible();
   await page.keyboard.press('Escape');
-  await page.screenshot({ path: '../test-results/moderation-dark-review.png', fullPage: true });
+  await page.screenshot({ path: screenshotPath('moderation-dark-review.png'), fullPage: true });
   await page.getByRole('button', { name: 'Ativar modo claro', exact: true }).click();
-  await page.screenshot({ path: '../test-results/moderation-light-review.png', fullPage: true });
+  await page.screenshot({ path: screenshotPath('moderation-light-review.png'), fullPage: true });
   await page.getByRole('button', { name: 'Voltar à fila', exact: true }).click();
   await expect(page.getByRole('textbox', { name: 'Buscar contribuições' })).toHaveValue(bathroom.name);
   await expect(page.getByRole('combobox', { name: 'Ordenação por data' })).toHaveValue('oldest');
@@ -224,9 +226,9 @@ test('Anima a barra de moderação, alterna apenas pelo espaço livre ou rodapé
   await expect(page.getByRole('heading', { name: 'Moderação no desktop', exact: true })).toBeVisible();
   await expect(input).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.screenshot({ path: '../test-results/moderation-mobile-restricted.png', fullPage: true });
+  await page.screenshot({ path: screenshotPath('moderation-mobile-restricted.png'), fullPage: true });
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.getByRole('button', { name: 'Expandir categorias de moderação', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Minimizar categorias de moderação', exact: true })).toHaveAttribute('aria-expanded', 'true');
   await expect(input).toHaveValue('Filtro preservado');
 });
 
@@ -236,7 +238,7 @@ test('Publica fotos junto com o cadastro e a avaliação e bloqueia envio e mode
   const reviewParent = await pendingBathroom(page, 'Anexo da avaliação');
   const approveContext = await page.request.post('/api/admin/content/BATHROOM/' + reviewParent.id + '/decision', { headers: await headers(page), data: { status: 'APPROVED', reason: 'Contexto aprovado para avaliação com foto.', expectedVersion: await moderationVersion(page, 'BATHROOM', reviewParent.id) } });
   expect(approveContext.ok()).toBe(true);
-  const sendPhoto = async (bathroomId: string, query: string) => page.request.post('/api/bathrooms/' + bathroomId + '/photos' + query, { headers: await headers(page), multipart: { file: { name: 'foto.jpg', mimeType: 'image/jpeg', buffer: readFileSync('../data/demo-regional/images/anexo-01.jpg') } } });
+  const sendPhoto = async (bathroomId: string, query: string) => page.request.post('/api/bathrooms/' + bathroomId + '/photos' + query, { headers: await headers(page), multipart: { file: { name: 'foto.jpg', mimeType: 'image/jpeg', buffer: readFileSync(testImage()) } } });
   for (let index = 0; index < 2; index++) {
     const response = await sendPhoto(registration.id, '?registrationAttachment=true');
     expect(response.status()).toBe(201);

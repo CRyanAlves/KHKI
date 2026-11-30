@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import type { Bathroom } from '../src/app/domain/bathrooms/bathroom.model';
+import type { Bathroom } from '../../../frontend/src/app/domain/bathrooms/bathroom.model';
 
 const bathroom = (id: string, name = 'Banheiro ' + id): Bathroom => ({ id, name, address: 'Indaiatuba', category: 'Biblioteca', latitude: -23.1, longitude: -47.2, access: 'FREE', accessDetails: null, hours: null, accessible: null, items: [], rating: null, reviewCount: 0, photoIds: [], demo: false });
 
