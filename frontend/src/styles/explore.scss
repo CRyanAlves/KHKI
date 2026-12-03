@@ -273,6 +273,11 @@
   box-shadow: var(--shadow-md);
 }
 
+.maplibregl-ctrl-bottom-left,
+.maplibregl-ctrl-bottom-right {
+  display: none;
+}
+
 /* A classe raiz aumenta a especificidade sobre o CSS do MapLibre, carregado sob demanda. */
 :root .maplibregl-ctrl-group,
 :root .maplibregl-ctrl.maplibregl-ctrl-attrib {
